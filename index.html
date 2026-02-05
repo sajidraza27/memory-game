@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Greek Memory Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: white;
+        text-align: center;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    #score {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .game-board {
+        display: grid;
+        grid-template-columns: repeat(4, 90px);
+        gap: 12px;
+        justify-content: center;
+        margin: auto;
+    }
+
+    .card {
+        width: 90px;
+        height: 90px;
+        background: #1e293b;
+        border-radius: 8px;
+        font-size: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .card.revealed {
+        background: #22c55e;
+        cursor: default;
+    }
+
+    .card.hidden {
+        background: #334155;
+        color: transparent;
+    }
+
+    #message {
+        margin-top: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h1>Greek Alphabet Memory Game</h1>
+<div id="score">Score: 100</div>
+
+<div class="game-board" id="board"></div>
+
+<div id="message"></div>
+
+<script>
+    const greekLetters = ['α','β','γ','δ','ε','ζ','η','θ'];
+    let cards = [...greekLetters, ...greekLetters];
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let score = 100;
+    let matchedPairs = 0;
+
+    const board = document.getElementById('board');
+    const scoreDisplay = document.getElementById('score');
+    const message = document.getElementById('message');
+
+    // Shuffle cards
+    cards.sort(() => Math.random() - 0.5);
+
+    // Create cards
+    cards.forEach(letter => {
+        const card = document.createElement('div');
+        card.classList.add('card', 'hidden');
+        card.textContent = letter;
+        card.addEventListener('click', () => flipCard(card));
+        board.appendChild(card);
+    });
+
+    function flipCard(card) {
+        if (lockBoard || card.classList.contains('revealed')) return;
+
+        card.classList.remove('hidden');
+
+        if (!firstCard) {
+            firstCard = card;
+            return;
+        }
+
+        secondCard = card;
+        lockBoard = true;
+
+        checkMatch();
+    }
+
+    function checkMatch() {
+        if (firstCard.textContent === secondCard.textContent) {
+            firstCard.classList.add('revealed');
+            secondCard.classList.add('revealed');
+            matchedPairs++;
+            resetTurn();
+            checkGameEnd();
+        } else {
+            score -= 4;
+            updateScore();
+
+            setTimeout(() => {
+                firstCard.classList.add('hidden');
+                secondCard.classList.add('hidden');
+                resetTurn();
+                checkGameEnd();
+            }, 800);
+        }
+    }
+
+    function resetTurn() {
+        [firstCard, secondCard] = [null, null];
+        lockBoard = false;
+    }
+
+    function updateScore() {
+        scoreDisplay.textContent = `Score: ${score}`;
+    }
+
+    function checkGameEnd() {
+        if (matchedPairs === greekLetters.length) {
+            message.textContent = "🎉 You matched all cards!";
+        } else if (score <= 0) {
+            message.textContent = "❌ Game Over! Score reached 0.";
+            lockBoard = true;
+        }
+    }
+</script>
+
+</body>
+</html>
